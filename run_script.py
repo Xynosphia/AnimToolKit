@@ -6,6 +6,7 @@ import importlib
 import functools
 from functools import partial
 
+
 import maya.cmds as cmds
 import maya.OpenMayaUI as omui
 
@@ -107,12 +108,29 @@ class AnimToolKit():
         self.ui.Camera_List.activated.connect(self.viewport_camera)
         self.ui.Subject_List.activated.connect(self.current_subject)
         self.ui.refresh_button.clicked.connect(self.refresh_lists)
-
-        # Focus Box
         self.ui.camfocus_button.clicked.connect(self.focus_on_selected_subject)
 
-        #Distance Button (TEST)
-        self.ui.pushButton_4.clicked.connect(self.distance_from_selected_subject)
+        #camera ctrl buttons
+        self.ui.camdRange_radiobutton.clicked.connect(self.is_cam_range_bttn_checked)
+        self.ui.camdThroughout_radiobutton.clicked.connect(self.is_cam_range_bttn_checked)
+        self.ui.camoffsetStart_checkbox.stateChanged.connect(self.is_startOffset_checked)
+        self.ui.camoffsetEnd_checkbox.stateChanged.connect(self.is_endOffset_checked)
+
+        # These qTextEdits are disabled by default, and will be enabled when the required buttons are pressed. This is to prevent user from entering values when not needed.
+        self.ui.frameStart_textEdit.setEnabled(False)
+        self.ui.frameEnd_textEdit.setEnabled(False)
+        self.ui.camoffsetStart_doubleSpinBox.setEnabled(False)
+        self.ui.camoffsetEnd_doubleSpinBox_.setEnabled(False)
+        
+   
+           
+
+        
+       
+            
+        
+
+        
 
 
 
@@ -138,9 +156,11 @@ class AnimToolKit():
         self.ui.memory_bar.setValue(current_memory)
         self.ui.memory_bar.setMaximum(max_memory)
 
+
     # Class methods
     def current_camera(self):
         #for any camera selected by user in dropdown combobox, fallback to selected cam, 
+        global cam_name
         cam_name = self.ui.Camera_List.currentText()
         if cam_name == cam_name:
             print(f"Current camera from dropdown: {cam_name}")
@@ -200,6 +220,9 @@ class AnimToolKit():
         max_memory = memoryData[1]
         current_memory = memoryData[0]
 
+
+
+
     def viewport_camera(self):
         self.ui.Viewport_Window.layout().removeWidget(self.viewport_widget)
         #viewport 
@@ -230,18 +253,115 @@ class AnimToolKit():
         self.ui.Subject_List.addItems(sub_list)
 
         print("Camera and Subject lists refreshed.")
-
-        #update the viewport camera if the current selection is no longer valid
-        
-        
-
-
-        #update memory bar
+         #update memory bar
         self.memory_data()
         self.ui.memory_bar.setValue(current_memory)
         self.ui.memory_bar.setMaximum(max_memory)
 
+    def create_subj_locator(self):
+        # create a locator at the selected subject's position
+        current_sub = sub_name
+        global sub_locator
+        sub_locator = cmds.spaceLocator(name=f'{current_sub}_Locator', radius=1.0)
+        subj_pos = cmds.xform(current_sub, query=True, worldSpace=True, rotatePivot=True)
+        cmds.xform(sub_locator, translation=subj_pos, worldSpace=True)
+        # constraint the locator to the subject without mainting offset
+        cmds.parentConstraint(current_sub, sub_locator, maintainOffset=False)
+        print(f"Locator created at the position of subject '{current_sub}'")
+        return sub_locator
 
+    def create_cam_locator(self):
+        #create a locator at the selected camera's position
+        current_cam = cam_name
+        global cam_locator
+        cam_locator = cmds.spaceLocator(name=f'{current_cam}_Locator', radius=1.0)
+        return cam_locator
+
+    def cam_aim_control(self):
+        # change the camera control to "camera and aim" for the selected camera
+        # get the selected camera and subject locators
+        cam = cam_name
+        # make aim vector 10 units in front of the camera
+        global aim_loc
+        aim_loc = cmds.spaceLocator(name=f'{cam}_Aim_Locator', radius=0.5) 
+        cam_pos = cmds.xform(cam, query=True, worldSpace=True, rotatePivot=True)
+        cmds.xform(aim_loc, translation=[cam_pos[0], cam_pos[1], cam_pos[2] - 10], worldSpace=True)
+        # Create an aim constraint from the camera to the locator
+        cmds.aimConstraint(aim_loc, cam, aimVector=(0, 0, -1), upVector=(0, 1, 0), worldUpType="scene")
+        return aim_loc
+
+    def cam_follow_subj_aim(self):
+        # parent the aim vector to the subject locator so that the camera follows the subject
+        subj_loc = sub_locator
+        aim_vector = aim_loc
+        cmds.parent(aim_vector, subj_loc)
+        print(f"Aim vector '{aim_vector}' parented to subject locator '{subj_loc}' for camera follow through rotation.")
+
+    def cam_follow_subj_track(self):
+        # parent the camera to the subject locator so that the camera follows the subject
+        subj_loc = sub_locator
+        cam_locator = cam_name
+        aim_vector = aim_loc
+        cmds.parent(cam_locator, subj_loc, maintainOffset=True)
+        cmds.parent(aim_vector, subj_loc, maintainOffset=False)
+        print(f"Camera '{cam_locator}' parented to subject locator '{subj_loc}' for camera track.")
+
+    def cam_move_rotate_bttn(self):
+        self.create_subj_locator()
+        self.create_cam_locator()
+        self.cam_aim_control()
+        self.cam_follow_subj_aim()
+
+    def cam_track_bttn(self):
+        # run the functions in order to create the camera follow setup
+        self.create_subj_locator()
+        self.create_cam_locator()
+        self.cam_aim_control()
+        self.cam_follow_subj_aim()
+        self.cam_follow_subj_track()
+
+    def is_cam_range_bttn_checked(self):
+        # Check if the "Camera Movement Duration Specific Range" radio button is checked
+        global bttn_status
+        bttn_status = self.ui.camdRange_radiobutton.isChecked()
+        if bttn_status == True:
+            self.ui.frameEnd_textEdit.setEnabled(True)
+            self.ui.frameStart_textEdit.setEnabled(True)
+            print("Camera Movement Duration Specific Range radio button is checked.")
+            return True
+        else:
+            self.ui.frameEnd_textEdit.setEnabled(False)
+            self.ui.frameStart_textEdit.setEnabled(False)
+            print("Camera Movement Duration Specific Range radio button is not checked.")
+            return False
+
+    def is_startOffset_checked(self):
+        if self.ui.camoffsetStart_checkbox.isChecked():
+            self.ui.camoffsetStart_doubleSpinBox.setEnabled(True)
+        else:
+            self.ui.camoffsetStart_doubleSpinBox.setEnabled(False)
+
+    def is_endOffset_checked(self):
+        if self.ui.camoffsetEnd_checkbox.isChecked():
+            self.ui.camoffsetEnd_doubleSpinBox_.setEnabled(True)
+        else:
+            self.ui.camoffsetEnd_doubleSpinBox_.setEnabled(False)
+
+    def start_Frame(self):
+        
+
+
+
+
+    def do_it_bttn(self):
+        # run the functions in order to create the camera follow setup
+        self.cam_move_rotate_bttn()
+        self.cam_track_bttn()
+        print("Camera follow setup complete.")
+
+
+
+        
 
 
 
