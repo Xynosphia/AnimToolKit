@@ -52,36 +52,6 @@ def get_memory():
     #can i use it less frequently to reduce performance impact? maybe every 10 mins or when a button is pressed?
 
 
-def get_distance_to_active_camera():
-    # for getting subject
-    subject = get_selected_geo 
-   #  if not subject: 
-        #INSERT SELECTED GEO FROM BUTTON
-    
-    # Subject world space position
-    subj_pos = cmds.xform(subject, query=True, worldSpace=True, rotatePivot=True)
-
-    # for getting active camera
-    active_panel = cmds.getPanel(withFocus=True)
-    if cmds.getPanel(typeOf=active_panel) == "modelpanel":
-        active_cam = cmds.modelPanel(active_panel, query=True, camera=True)
-    else:
-        # FALLBACK
-        active_cam = "perspShape"
-
-    # Camera World space position
-    cam_pos = cmds.xform(active_cam, query=True, worldSpace=True, rotatePivot=True) 
-
-    distance = math.dist(cam_pos, subj_pos)
-    return distance
-
-def camera_focus():
-    # Camera focal distance
-    user_cam = get_selected_cam
-    distance = get_distance_to_active_camera
-    focus = cmds.camera(get_selected_cam, edit=True, depthOfField=True, focusDistance=get_distance_to_active_camera)
-    return focus
-
 def create_locator():
     locator = cmds.spaceLocator(name='Locator', radius=1.0)
     return locator
