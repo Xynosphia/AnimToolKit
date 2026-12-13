@@ -25,8 +25,7 @@ else:
 
 
 # Import project utilities and data from utilities.py
-from utilities import get_selected_cam, get_selected_geo, ui_file, get_scene_cam, get_scene_geo, get_memory, get_distance_to_active_camera
-
+from utilities import get_selected_cam, get_selected_geo, ui_file, get_scene_cam, get_scene_geo, get_memory, current_frame_range
 
 # Maya version and Qt imports
 version = int(cmds.about(version=True)[:4])
@@ -115,6 +114,8 @@ class AnimToolKit():
         self.ui.camdThroughout_radiobutton.clicked.connect(self.is_cam_range_bttn_checked)
         self.ui.camoffsetStart_checkbox.stateChanged.connect(self.is_startOffset_checked)
         self.ui.camoffsetEnd_checkbox.stateChanged.connect(self.is_endOffset_checked)
+        self.ui.do_button.clicked.connect(self.do_it_bttn)
+        self.ui.undo_button.clicked.connect(self.undo_bttn)
 
         # These qTextEdits are disabled by default, and will be enabled when the required buttons are pressed. This is to prevent user from entering values when not needed.
         self.ui.frameStart_textEdit.setEnabled(False)
@@ -122,18 +123,6 @@ class AnimToolKit():
         self.ui.camoffsetStart_doubleSpinBox.setEnabled(False)
         self.ui.camoffsetEnd_doubleSpinBox_.setEnabled(False)
         
-   
-           
-
-        
-       
-            
-        
-
-        
-
-
-
         #viewport 
         # https://blog.lidia-martinez.com/embed-maya-native-ui-objects-in-pyside2-maya-2017
         #HELP ME!!!!!!
@@ -260,11 +249,11 @@ class AnimToolKit():
 
     def create_subj_locator(self):
         # create a locator at the selected subject's position
-        current_sub = sub_name
+        current_sub = sub_name.replace("Shape", "")
         global sub_locator
-        sub_locator = cmds.spaceLocator(name=f'{current_sub}_Locator', radius=1.0)
+        sub_locator = cmds.spaceLocator(name=f'{current_sub}_locator')
         subj_pos = cmds.xform(current_sub, query=True, worldSpace=True, rotatePivot=True)
-        cmds.xform(sub_locator, translation=subj_pos, worldSpace=True)
+        cmds.xform(f'{current_sub}_locator', translation=subj_pos, worldSpace=True)
         # constraint the locator to the subject without mainting offset
         cmds.parentConstraint(current_sub, sub_locator, maintainOffset=False)
         print(f"Locator created at the position of subject '{current_sub}'")
@@ -272,39 +261,81 @@ class AnimToolKit():
 
     def create_cam_locator(self):
         #create a locator at the selected camera's position
-        current_cam = cam_name
-        global cam_locator
-        cam_locator = cmds.spaceLocator(name=f'{current_cam}_Locator', radius=1.0)
-        return cam_locator
-
+        current_cam = cam_name.replace("Shape", "")
+        global cam_locator, cam_locator_child
+        cam_locator = cmds.spaceLocator(name=f'{current_cam}_Locator')
+        cam_locator_child = cmds.spaceLocator(name=f'{cam_locator}_Child')
+        cmds.matchTransform(cam_locator_child, current_cam)
+        cmds.parent(cam_locator_child, cam_locator)
+        return cam_locator, cam_locator_child
+       
     def cam_aim_control(self):
         # change the camera control to "camera and aim" for the selected camera
         # get the selected camera and subject locators
-        cam = cam_name
+        cam = cam_name.replace("Shape", "")
         # make aim vector 10 units in front of the camera
         global aim_loc
-        aim_loc = cmds.spaceLocator(name=f'{cam}_Aim_Locator', radius=0.5) 
+        aim_loc = cmds.spaceLocator(name=f'{cam}_Aim_Locator') 
         cam_pos = cmds.xform(cam, query=True, worldSpace=True, rotatePivot=True)
         cmds.xform(aim_loc, translation=[cam_pos[0], cam_pos[1], cam_pos[2] - 10], worldSpace=True)
         # Create an aim constraint from the camera to the locator
         cmds.aimConstraint(aim_loc, cam, aimVector=(0, 0, -1), upVector=(0, 1, 0), worldUpType="scene")
         return aim_loc
 
+    def find_constraint_of_aim_vector(self):
+        aim_vector_name = aim_loc
+        global constraint_name
+        constraint_name = cmds.listRelatives(aim_vector_name, children=True, type='aimConstraint')
+        return constraint_name
+
     def cam_follow_subj_aim(self):
         # parent the aim vector to the subject locator so that the camera follows the subject
         subj_loc = sub_locator
         aim_vector = aim_loc
-        cmds.parent(aim_vector, subj_loc)
-        print(f"Aim vector '{aim_vector}' parented to subject locator '{subj_loc}' for camera follow through rotation.")
+        cmds.parentConstraint(subj_loc, aim_vector, maintainOffset=False)
+        if self.ui.camoffsetStart_checkbox.isChecked() == True:
+            constraint = constraint_name[0]
+            cmds.setKeyframe(constraint, time=sf, attribute='target[0].targetWeight', value=0)
+            cmds.setKeyframe(constraint, time=start_offset_frame, attribute='target[0].targetWeight', value=1)
+            print(f"Start offset is enabled, aim vector '{aim_vector}' will be parented to subject locator '{subj_loc}' at frame {start_offset_frame}.")
+        else:
+            print(f"Aim vector '{aim_vector}' parented to subject locator '{subj_loc}' for camera follow through rotation.")
 
     def cam_follow_subj_track(self):
         # parent the camera to the subject locator so that the camera follows the subject
+        cam = cam_name.replace("Shape", "")
         subj_loc = sub_locator
-        cam_locator = cam_name
+        cam_loc = cam_locator
+        cam_loc_child = cam_locator_child
         aim_vector = aim_loc
-        cmds.parent(cam_locator, subj_loc, maintainOffset=True)
-        cmds.parent(aim_vector, subj_loc, maintainOffset=False)
-        print(f"Camera '{cam_locator}' parented to subject locator '{subj_loc}' for camera track.")
+        if self.ui.camdThroughout_radiobutton.isChecked() == True:
+            cam_loc_constraint = cmds.pointConstraint(subj_loc, cam_loc, maintainOffset=False)
+            cam_constraint = cmds.pointConstraint(cam_loc_child, cam, maintainOffset=False)
+            aim_constraint = cmds.pointConstraint(subj_loc, aim_vector, maintainOffset=False)
+        if self.ui.camdRange_radiobutton.isChecked() == True:
+            # get the start and end frames from the text edits
+            start_frame = int(self.ui.frameStart_textEdit.toPlainText())
+            end_frame = int(self.ui.frameEnd_textEdit.toPlainText())
+            # create parent constraints for the camera and aim vector
+            cam_loc_constraint = cmds.pointConstraint(subj_loc, cam_loc, maintainOffset=False)
+            cam_constraint = cmds.pointConstraint(cam_loc_child, cam, maintainOffset=False)
+            aim_constraint = cmds.pointConstraint(subj_loc, aim_vector, maintainOffset=False)
+            # set keyframes for the constraints at the specified frames
+            cmds.setKeyframe(cam_loc_constraint, time=start_frame, attribute='target[0].targetWeight', value=0)
+            cmds.setKeyframe(cam_loc_constraint, time=end_frame, attribute='target[0].targetWeight', value=1)
+            cmds.setKeyframe(cam_constraint, time=start_frame, attribute='target[0].targetWeight', value=0)
+            cmds.setKeyframe(cam_constraint, time=end_frame, attribute='target[0].targetWeight', value=1)
+            cmds.setKeyframe(aim_constraint, time=start_frame, attribute='target[0].targetWeight', value=0)
+            cmds.setKeyframe(aim_constraint, time=end_frame, attribute='target[0].targetWeight', value=1)
+            print(f"Camera '{cam_locator}' and aim vector '{aim_vector}' will be parented to subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
+        if self.ui.camoffsetStart_checkbox.isChecked() == True:
+            cmds.setKeyframe(cam_loc_constraint, time=sf, attribute='target[0].targetWeight', value=0)
+            cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute='target[0].targetWeight', value=1)
+            cmds.setKeyframe(aim_constraint, time=sf, attribute='target[0].targetWeight', value=0)
+            cmds.setKeyframe(aim_constraint, time=start_offset_frame, attribute='target[0].targetWeight', value=1)
+            print(f"Start offset is enabled, camera '{cam_locator}' and aim vector '{aim_vector}' will be parented to subject locator '{subj_loc}' at frame {start_offset_frame}.")
+        else:
+            print(f"Camera '{cam_locator}' parented to subject locator '{subj_loc}' for camera track.")
 
     def cam_move_rotate_bttn(self):
         self.create_subj_locator()
@@ -319,6 +350,28 @@ class AnimToolKit():
         self.cam_aim_control()
         self.cam_follow_subj_aim()
         self.cam_follow_subj_track()
+
+    def cam_follow_offset(self):
+        # check if spinbox is enabled or has value, then get the value 
+        if self.ui.camoffsetStart_doubleSpinBox.isEnabled() == True:
+            start_offset_value = self.ui.camoffsetStart_doubleSpinBox.value()
+            if start_offset_value != 0:
+                print(f"Start offset is enabled and has a value of {start_offset_value}") 
+                # get the current frame range
+                frame_range = current_frame_range()
+                global sf
+                sf = frame_range[0]
+                ef = frame_range[1]
+                global start_offset_frame
+                start_offset_frame = int(sf)+int(start_offset_value)
+                print(f"Start offset is {start_offset_frame} frames after the start frame of {sf}")
+                return start_offset_frame, sf
+            elif start_offset_value == 0:
+                print("Start offset is enabled and has a value of 0")
+            return start_offset_value
+        else:
+            print("Start offset is not enabled")
+   
 
     def is_cam_range_bttn_checked(self):
         # Check if the "Camera Movement Duration Specific Range" radio button is checked
@@ -347,21 +400,33 @@ class AnimToolKit():
         else:
             self.ui.camoffsetEnd_doubleSpinBox_.setEnabled(False)
 
-    def start_Frame(self):
-        
-
-
 
 
     def do_it_bttn(self):
         # run the functions in order to create the camera follow setup
-        self.cam_move_rotate_bttn()
-        self.cam_track_bttn()
+
+        cmds.undoInfo(openChunk=True, chunkName="Do It")
+        try:
+            self.cam_follow_offset()
+            if self.ui.rotateCamera_Button.isChecked():
+                self.cam_move_rotate_bttn()
+            elif self.ui.trackCamera_Button.isChecked():
+                self.cam_track_bttn()
+        finally:
+            cmds.undoInfo(closeChunk=True)
+
         print("Camera follow setup complete.")
-
-
-
         
+
+    def undo_bttn(self):
+        # undo everything under the "do it" button, including the creation of locators and constraints  
+
+        if cmds.undoInfo(query=True, undoName=True) != "Do It":
+            print("The last Maya action is not the Do It setup; nothing was undone.")
+            return
+
+        cmds.undo()
+        print("Camera follow setup undone.")
 
 
 
