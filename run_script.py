@@ -116,6 +116,7 @@ class AnimToolKit():
         self.ui.camoffsetEnd_checkbox.stateChanged.connect(self.is_endOffset_checked)
         self.ui.do_button.clicked.connect(self.do_it_bttn)
         self.ui.undo_button.clicked.connect(self.undo_bttn)
+        self.ui.bake_pushButton.clicked.connect(self.bake_sim)
 
         # These qTextEdits are disabled by default, and will be enabled when the required buttons are pressed. This is to prevent user from entering values when not needed.
         self.ui.frameStart_textEdit.setEnabled(False)
@@ -138,6 +139,12 @@ class AnimToolKit():
         self.viewport_widget = wrapInstance(int(ptr), QW.QWidget)
         # Use a Qt layout owned by the UI's viewport container
         self.ui.Viewport_Window.layout().addWidget(self.viewport_widget)
+
+        ## PAGE 2
+        #Space switching buttons
+        self.ui.CreateLocator_pushButton.clicked.connect(self.create_spaceSwitching_locators)
+        self.ui.LocatorName_textEdit.textChanged.connect(self.ctrl_name)
+        self.ui.Loc_Con_pushButton.clicked.connect(self.bake_back_to_control)
         
 
         # memoryPressur_bar
@@ -250,38 +257,41 @@ class AnimToolKit():
     def create_subj_locator(self):
         # create a locator at the selected subject's position
         current_sub = sub_name.replace("Shape", "")
-        global sub_locator
+        global sub_locator, sloc_name
         sub_locator = cmds.spaceLocator(name=f'{current_sub}_locator')
         subj_pos = cmds.xform(current_sub, query=True, worldSpace=True, rotatePivot=True)
         cmds.xform(f'{current_sub}_locator', translation=subj_pos, worldSpace=True)
         # constraint the locator to the subject without mainting offset
         cmds.parentConstraint(current_sub, sub_locator, maintainOffset=False)
+        sloc_name = cmds.listRelatives(sub_locator, children=True, type='parentConstraint')
         print(f"Locator created at the position of subject '{current_sub}'")
-        return sub_locator
+        return sub_locator, sloc_name
 
     def create_cam_locator(self):
         #create a locator at the selected camera's position
         current_cam = cam_name.replace("Shape", "")
-        global cam_locator, cam_locator_child
+        global cam_locator, cam_locator_child, cam_loc_name
         cam_locator = cmds.spaceLocator(name=f'{current_cam}_Locator')
         cam_locator_child = cmds.spaceLocator(name=f'{cam_locator}_Child')
         cmds.matchTransform(cam_locator_child, current_cam)
         cmds.parent(cam_locator_child, cam_locator)
-        return cam_locator, cam_locator_child
+        cam_loc_name = cmds.listRelatives(cam_locator, children=True, type='parentConstraint')
+        return cam_locator, cam_locator_child, cam_loc_name
        
     def cam_aim_control(self):
         # change the camera control to "camera and aim" for the selected camera
         # get the selected camera and subject locators
         cam = cam_name.replace("Shape", "")
         # make aim vector 10 units in front of the camera
-        global aim_loc
+        global aim_loc, aim_loc_name
         aim_loc = cmds.spaceLocator(name=f'{cam}_Aim_Locator') 
         cam_pos = cmds.xform(cam, query=True, worldSpace=True, rotatePivot=True)
         cmds.xform(aim_loc, translation=[cam_pos[0], cam_pos[1], cam_pos[2] - 10], worldSpace=True)
         # Create an aim constraint from the camera to the locator
         cmds.aimConstraint(aim_loc, cam, aimVector=(0, 0, -1), upVector=(0, 1, 0), worldUpType="scene")
-        return aim_loc
-
+        aim_loc_name = f'{cam}_Aim_Locator'
+        return aim_loc, aim_loc_name
+    
     def find_constraint_of_aim_vector(self):
         aim_vector_name = aim_loc
         global constraint_name
@@ -292,14 +302,31 @@ class AnimToolKit():
         # parent the aim vector to the subject locator so that the camera follows the subject
         subj_loc = sub_locator
         aim_vector = aim_loc
-        cmds.parentConstraint(subj_loc, aim_vector, maintainOffset=False)
-        if self.ui.camoffsetStart_checkbox.isChecked() == True:
-            constraint = constraint_name[0]
-            cmds.setKeyframe(constraint, time=sf, attribute='target[0].targetWeight', value=0)
-            cmds.setKeyframe(constraint, time=start_offset_frame, attribute='target[0].targetWeight', value=1)
-            print(f"Start offset is enabled, aim vector '{aim_vector}' will be parented to subject locator '{subj_loc}' at frame {start_offset_frame}.")
-        else:
+        if self.ui.camdThroughout_radiobutton.isChecked() == True:
+            constraint = cmds.pointConstraint(subj_loc, aim_vector, maintainOffset=False)
             print(f"Aim vector '{aim_vector}' parented to subject locator '{subj_loc}' for camera follow through rotation.")
+        if self.ui.camdRange_radiobutton.isChecked() == True:
+            # get the start and end frames from the text edits
+            start_frame = int(self.ui.frameStart_textEdit.toPlainText())
+            end_frame = int(self.ui.frameEnd_textEdit.toPlainText())
+            constraint = cmds.pointConstraint(subj_loc, aim_vector, maintainOffset=False)
+            conAttr = cmds.listAttr(constraint[0], k=True, ud=True)
+            # set keyframes for the constraint at the specified frames
+            cmds.setKeyframe(constraint, time=0, attribute=f"{conAttr[0]}", value=0)
+            cmds.setKeyframe(constraint, time=start_frame, attribute=f"{conAttr[0]}", value=1)
+            cmds.setKeyframe(constraint, time=end_frame, attribute=f"{conAttr[0]}", value=1)
+            cmds.setKeyframe(constraint, time=int(end_frame)+1, attribute=f"{conAttr[0]}", value=0)
+            print(f"Aim vector '{aim_vector}' aimed at subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
+            if self.ui.camoffsetStart_checkbox.isChecked() == True:
+                cmds.setKeyframe(constraint, time=sf, attribute=f"{conAttr[0]}", value=0)
+                cmds.setKeyframe(constraint, time=start_offset_frame, attribute=f"{conAttr[0]}", value=1)
+                print(f"Start offset is enabled, aim vector '{aim_vector}' will be aimed at subject locator '{subj_loc}' at frame {start_offset_frame}.")
+            else:
+                cmds.setKeyframe(constraint, time=int(start_frame)-1, attribute=f"{conAttr[0]}", value=0)
+        
+       
+        else:
+            print(f"Aim vector '{aim_vector}' aimed at subject locator '{subj_loc}' for camera follow through rotation.")
 
     def cam_follow_subj_track(self):
         # parent the camera to the subject locator so that the camera follows the subject
@@ -318,24 +345,75 @@ class AnimToolKit():
             end_frame = int(self.ui.frameEnd_textEdit.toPlainText())
             # create parent constraints for the camera and aim vector
             cam_loc_constraint = cmds.pointConstraint(subj_loc, cam_loc, maintainOffset=False)
+            clConstraint_name = cmds.listRelatives(cam_loc, children=True, type='pointConstraint')
+            clConstraint_attr = cmds.listAttr(clConstraint_name[0], k=True, ud = True)
             cam_constraint = cmds.pointConstraint(cam_loc_child, cam, maintainOffset=False)
+            cConstraint_name = cmds.listRelatives(cam, children=True, type='pointConstraint')
+            cConstraint_attr = cmds.listAttr(cConstraint_name[0], k=True, ud = True)
             aim_constraint = cmds.pointConstraint(subj_loc, aim_vector, maintainOffset=False)
+            aConstraint_name = cmds.listRelatives(aim_vector, children=True, type='pointConstraint')
+            aConstraint_attr = cmds.listAttr(aConstraint_name[0], k=True, ud = True)
+            # set keyframes for the constraints at the specified frames            
+            cmds.setKeyframe(cam_loc_constraint, time=start_frame, attribute=f"{clConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(cam_loc_constraint, time=end_frame, attribute=f"{clConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(cam_loc_constraint, time=int(end_frame)+1, attribute=f"{clConstraint_attr[0]}", value=0)            
+            cmds.setKeyframe(cam_constraint, time=start_frame, attribute=f"{cConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(cam_constraint, time=end_frame, attribute=f"{cConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(cam_constraint, time=int(end_frame)+1, attribute=f"{cConstraint_attr[0]}", value=0)
+            cmds.setKeyframe(aim_constraint, time=start_frame, attribute=f"{aConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(aim_constraint, time=end_frame, attribute=f"{aConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(aim_constraint, time=int(end_frame)+1, attribute=f"{aConstraint_attr[0]}", value=0)
+            print(f"Camera '{cam_locator}' and aim vector '{aim_vector}' will be aimed at subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
+            if self.ui.camoffsetStart_checkbox.isChecked() == True:
+                cmds.setKeyframe(cam_loc_constraint, time=sf, attribute=f"{clConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute=f"{clConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_constraint, time=sf, attribute=f"{cConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(cam_constraint, time=start_offset_frame, attribute=f"{cConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(aim_constraint, time=sf, attribute=f"{aConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(aim_constraint, time=start_offset_frame, attribute=f"{aConstraint_attr[0]}", value=1)
+            else:
+                cmds.setKeyframe(cam_loc_constraint, time=int(start_frame)-1, attribute=f"{clConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(cam_constraint, time=int(start_frame)-1, attribute=f"{cConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(aim_constraint, time=int(start_frame)-1, attribute=f"{aConstraint_attr[0]}", value=0)
+                print(f"Camera '{cam_locator}' parented to subject locator '{subj_loc}' for camera tracking.")
+
+    def cam_follow_subj_translate(self):
+        # parent the camera to the subject locator so that the camera follows the subject
+        cam = cam_name.replace("Shape", "")
+        subj_loc = sub_locator
+        cam_loc = cam_locator
+        cam_loc_child = cam_locator_child
+        aim_vector = aim_loc
+        if self.ui.camdThroughout_radiobutton.isChecked() == True:
+            cam_loc_constraint = cmds.pointConstraint(subj_loc, cam_loc, maintainOffset=False)
+            cam_constraint = cmds.pointConstraint(cam_loc_child, cam, maintainOffset=False)
+        if self.ui.camdRange_radiobutton.isChecked() == True:
+            # get the start and end frames from the text edits
+            start_frame = int(self.ui.frameStart_textEdit.toPlainText())
+            end_frame = int(self.ui.frameEnd_textEdit.toPlainText())
+            # create parent constraints for the camera and aim vector
+            cam_loc_constraint = cmds.pointConstraint(subj_loc, cam_loc, maintainOffset=False)
+            clConstraint_name = cmds.listRelatives(cam_loc, children=True, type='pointConstraint')
+            clConstraint_attr = cmds.listAttr(clConstraint_name[0], k=True, ud = True)
+            cam_constraint = cmds.pointConstraint(cam_loc_child, cam, maintainOffset=False)
+            cConstraint_name = cmds.listRelatives(cam, children=True, type='pointConstraint')
+            cConstraint_attr = cmds.listAttr(cConstraint_name[0], k=True, ud = True)
+            aim_constraint = cmds.pointConstraint(subj_loc, aim_vector, maintainOffset=False)
+            aConstraint_name = cmds.listRelatives(aim_vector, children=True, type='pointConstraint')
+            aConstraint_attr = cmds.listAttr(aConstraint_name[0], k=True, ud = True)
             # set keyframes for the constraints at the specified frames
-            cmds.setKeyframe(cam_loc_constraint, time=start_frame, attribute='target[0].targetWeight', value=0)
-            cmds.setKeyframe(cam_loc_constraint, time=end_frame, attribute='target[0].targetWeight', value=1)
-            cmds.setKeyframe(cam_constraint, time=start_frame, attribute='target[0].targetWeight', value=0)
-            cmds.setKeyframe(cam_constraint, time=end_frame, attribute='target[0].targetWeight', value=1)
-            cmds.setKeyframe(aim_constraint, time=start_frame, attribute='target[0].targetWeight', value=0)
-            cmds.setKeyframe(aim_constraint, time=end_frame, attribute='target[0].targetWeight', value=1)
-            print(f"Camera '{cam_locator}' and aim vector '{aim_vector}' will be parented to subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
-        if self.ui.camoffsetStart_checkbox.isChecked() == True:
-            cmds.setKeyframe(cam_loc_constraint, time=sf, attribute='target[0].targetWeight', value=0)
-            cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute='target[0].targetWeight', value=1)
-            cmds.setKeyframe(aim_constraint, time=sf, attribute='target[0].targetWeight', value=0)
-            cmds.setKeyframe(aim_constraint, time=start_offset_frame, attribute='target[0].targetWeight', value=1)
-            print(f"Start offset is enabled, camera '{cam_locator}' and aim vector '{aim_vector}' will be parented to subject locator '{subj_loc}' at frame {start_offset_frame}.")
-        else:
-            print(f"Camera '{cam_locator}' parented to subject locator '{subj_loc}' for camera track.")
+            cmds.setKeyframe(cam_loc_constraint, time=start_frame, attribute=f"{clConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(cam_loc_constraint, time=end_frame, attribute=f"{clConstraint_attr [0]}", value=1)
+            cmds.setKeyframe(cam_loc_constraint, time=int(end_frame)+1, attribute=f"{clConstraint_attr[0]}", value=0)
+            cmds.setKeyframe(cam_constraint, time=start_frame, attribute=f"{cConstraint_attr[0]}", value=1)
+            cmds.setKeyframe(cam_constraint, time=end_frame, attribute=f"{cConstraint_attr[ 0]}", value=1)
+            cmds.setKeyframe(cam_constraint, time=int(end_frame)+1, attribute=f"{cConstraint_attr[0]}", value=0)
+            if self.ui.camoffsetStart_checkbox.isChecked() == True:
+                cmds.setKeyframe(cam_loc_constraint, time=sf, attribute=f"{clConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute=f"{clConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_constraint, time=sf, attribute=f"{cConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(cam_constraint, time=start_offset_frame, attribute=f"{cConstraint_attr[0]}", value=1)
+            print(f"Camera '{cam_locator}' will be aimed at subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
 
     def cam_move_rotate_bttn(self):
         self.create_subj_locator()
@@ -343,12 +421,16 @@ class AnimToolKit():
         self.cam_aim_control()
         self.cam_follow_subj_aim()
 
+    def cam_move_translate_bttn(self):
+        self.create_subj_locator()
+        self.create_cam_locator()
+        self.cam_aim_control()
+        self.cam_follow_subj_translate()
+
     def cam_track_bttn(self):
         # run the functions in order to create the camera follow setup
         self.create_subj_locator()
         self.create_cam_locator()
-        self.cam_aim_control()
-        self.cam_follow_subj_aim()
         self.cam_follow_subj_track()
 
     def cam_follow_offset(self):
@@ -410,8 +492,10 @@ class AnimToolKit():
             self.cam_follow_offset()
             if self.ui.rotateCamera_Button.isChecked():
                 self.cam_move_rotate_bttn()
-            elif self.ui.trackCamera_Button.isChecked():
+            if self.ui.trackCamera_Button.isChecked():
                 self.cam_track_bttn()
+            if self.ui.translateCamera_Button.isChecked():
+                self.cam_move_translate_bttn()
         finally:
             cmds.undoInfo(closeChunk=True)
 
@@ -427,6 +511,57 @@ class AnimToolKit():
 
         cmds.undo()
         print("Camera follow setup undone.")
+
+    def bake_sim(self):
+        # bake the camera animation to keyframes
+        cam = cam_name.replace("Shape", "")
+        start_frame, end_frame = current_frame_range()
+        if self.is_smart_bake_checked():
+            cmds.bakeResults(cam, time=(start_frame, end_frame), simulation=True, smart=True)
+        else:
+            cmds.bakeResults(cam, time=(start_frame, end_frame), simulation=True)
+        print(f"Camera '{cam}' animation baked to keyframes from frame {start_frame} to {end_frame}.")
+
+    def is_smart_bake_checked(self):
+        if self.ui.smartBake_checkbox.isChecked():
+            print("Smart Bake is enabled.")
+            return True
+        else:
+            print("Smart Bake is not enabled.")
+            return False
+
+    def ctrl_name(self):
+        global ctrl_name
+        ctrl_name = self.ui.LocatorName_textEdit.toPlainText()
+        return ctrl_name
+
+    def create_spaceSwitching_locators(self):
+        # create locators for space switching
+        current_ctrl = cmds.ls(selection=True)
+        parent_locator = cmds.spaceLocator(name= f'{ctrl_name}_Parent')
+        child_locator = cmds.spaceLocator(name= f'{ctrl_name}_Child')
+        start_frame, end_frame = current_frame_range()
+        cmds.parent(child_locator, parent_locator)
+        cmds.matchTransform(parent_locator, current_ctrl[0])
+        cmds.pointConstraint(current_ctrl[0], parent_locator, maintainOffset=False)
+        cmds.orientConstraint(current_ctrl[0], child_locator, maintainOffset=False)
+        cmds.bakeResults(child_locator, time=(start_frame, end_frame), simulation=True, smart=True)
+        child_locator_constraint_name = cmds.listRelatives(child_locator, children=True, type='orientConstraint')
+        cmds.delete(f'{child_locator_constraint_name[0]}')
+        cmds.orientConstraint(child_locator, current_ctrl[0], maintainOffset=False)
+        print(f"Space switching locators created for control '{current_ctrl[0]}'.")
+
+    def bake_back_to_control(self):
+        # bake the animation back to the control after space switching
+        current_ctrl = cmds.ls(selection=True)
+        start_frame, end_frame = current_frame_range()
+        cmds.bakeResults(current_ctrl[0], time=(start_frame, end_frame), simulation=True, smart=True)
+        print(f"Animation baked back to control '{current_ctrl[0]}' from frame {start_frame} to {end_frame}.")
+
+        
+        
+        
+
 
 
 

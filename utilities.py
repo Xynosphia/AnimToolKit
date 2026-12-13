@@ -63,13 +63,11 @@ def locator_to_subject():
     xform = cmds.matchTransform('locator','subject')
     return xform
 
-def bake_sim():
-    # LINK THE CAM
-    bake = cmds.bakeSimulation()
-
-def smart_bake():
-    # LINK THE CAM
-    bake = cmds.bakeSimulation(sr=True)
+def current_frame_range():
+    global start_frame, end_frame
+    start_frame = cmds.playbackOptions(q=True, min=True)
+    end_frame = cmds.playbackOptions(q=True, max=True)
+    return start_frame, end_frame
 
 
 
