@@ -66,6 +66,12 @@
        </item>
        <item>
         <widget class="QProgressBar" name="memory_bar">
+         <property name="toolTip">
+          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Memory Pressure Bar&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-family:'Verdana,Geneva,Arial,Helvetica,sans-serif'; color:#000000; background-color:#ffffff;&quot;&gt;Displays current memory used by the system&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         </property>
+         <property name="toolTipDuration">
+          <number>10000</number>
+         </property>
          <property name="value">
           <number>24</number>
          </property>
@@ -116,6 +122,12 @@
              <layout class="QHBoxLayout" name="horizontalLayout" stretch="2,2,1">
               <item>
                <widget class="QComboBox" name="Camera_List">
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Pick Your Camera&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This list contains all the camera in the scene when the tool started running. Pick your camera from the dropdown list. The selected camera can be viewed through the viewport window below. If you have added a new camera or your camera is not in the list, press the &lt;span style=&quot; font-weight:600; font-style:italic;&quot;&gt;Refresh&lt;/span&gt; button.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="toolTipDuration">
+                 <number>10000</number>
+                </property>
                 <item>
                  <property name="text">
                   <string>Pick your camera</string>
@@ -125,6 +137,12 @@
               </item>
               <item>
                <widget class="QComboBox" name="Subject_List">
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Pick Your Subject&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This list contains all the geometry in the scene when the tool started running. Pick your subject from the dropdown list. If you have added a new geometry or your subject is not in the list, press the &lt;span style=&quot; font-weight:600; font-style:italic;&quot;&gt;Refresh&lt;/span&gt; button.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="toolTipDuration">
+                 <number>10000</number>
+                </property>
                 <item>
                  <property name="text">
                   <string>Pick your subject</string>
@@ -136,6 +154,12 @@
                <layout class="QHBoxLayout" name="horizontalLayout_5" stretch="1,3">
                 <item>
                  <widget class="QPushButton" name="refresh_button">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Refresh Button&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This button refreshes the &lt;span style=&quot; font-weight:600; font-style:italic;&quot;&gt;Camera List&lt;/span&gt;, &lt;span style=&quot; font-weight:600; font-style:italic;&quot;&gt;Subject List&lt;/span&gt; and current &lt;span style=&quot; font-weight:600; font-style:italic;&quot;&gt;Memory Bar&lt;/span&gt; count. Press this button if you want to repopulate the lists with newly added objects in the scene.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="toolTipDuration">
+                   <number>10000</number>
+                  </property>
                   <property name="text">
                    <string>Refresh</string>
                   </property>
@@ -143,6 +167,12 @@
                 </item>
                 <item>
                  <widget class="QPushButton" name="camfocus_button">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Focus Button&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This button focuses the selected camera onto the selected subject. It turns on the&lt;span style=&quot; font-style:italic;&quot;&gt; Depth of Field &lt;/span&gt;setting for the selected camera and changes the&lt;span style=&quot; font-style:italic;&quot;&gt; Focus Distance&lt;/span&gt; to the distance between the selected camera and the selected subject.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="toolTipDuration">
+                   <number>10000</number>
+                  </property>
                   <property name="text">
                    <string>Focus</string>
                   </property>
@@ -187,20 +217,38 @@
               <layout class="QVBoxLayout" name="verticalLayout">
                <item>
                 <widget class="QRadioButton" name="rotateCamera_Button">
+                 <property name="toolTip">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Panning&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The selected camera would follow the subject movement's through rotation, having the subject stay on the screen&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
+                 <property name="toolTipDuration">
+                  <number>10000</number>
+                 </property>
                  <property name="text">
-                  <string>Rotate Camera Only</string>
+                  <string>Panning</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QRadioButton" name="translateCamera_Button">
+                 <property name="toolTip">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Dolly and Truck&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The camera follows the subject's translation, physically moving in the scene.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
+                 <property name="toolTipDuration">
+                  <number>10000</number>
+                 </property>
                  <property name="text">
-                  <string>Translate Camera Only</string>
+                  <string>Dolly and Truck</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QRadioButton" name="trackCamera_Button">
+                 <property name="toolTip">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Track Subject&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The camera follows the object through rotation and translation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
+                 <property name="toolTipDuration">
+                  <number>10000</number>
+                 </property>
                  <property name="text">
                   <string>Track Subject</string>
                  </property>
@@ -222,6 +270,12 @@
             <layout class="QHBoxLayout" name="horizontalLayout_3">
              <item>
               <widget class="QCheckBox" name="smartBake_checkbox">
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Smart Bake Button&lt;/span&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-family:'Verdana,Geneva,Arial,Helvetica,sans-serif'; color:#000000; background-color:#ffffff;&quot;&gt;When on, Maya limits the number of keyframes generated during the bake process by placing keyframes only at times where the baked animation curves have keyframes.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>10000</number>
+               </property>
                <property name="text">
                 <string>Smart Bake</string>
                </property>
@@ -229,6 +283,12 @@
              </item>
              <item>
               <widget class="QPushButton" name="bake_pushButton">
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Bake Animation Button&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-family:'Verdana,Geneva,Arial,Helvetica,sans-serif'; color:#000000; background-color:#ffffff;&quot;&gt;Baking a simulation allows you to generate a single animation curve for an object whose actions are being provided by simulation rather than by keys and animation curves (keysets). Many types of animation in Maya are not represented by, and therefore not available for, keyset editing. Examples include objects animated with inverse kinematics, expressions, or along motion paths.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>10000</number>
+               </property>
                <property name="text">
                 <string>Bake Animation</string>
                </property>
@@ -245,6 +305,9 @@
               <height>151</height>
              </rect>
             </property>
+            <property name="toolTipDuration">
+             <number>10</number>
+            </property>
             <property name="title">
              <string>Camera Movement Duration</string>
             </property>
@@ -256,6 +319,12 @@
                <width>82</width>
                <height>17</height>
               </rect>
+             </property>
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Throughout&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The settings will affect the camera throughout the entire frame range on the timeline. &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
+             <property name="toolTipDuration">
+              <number>10000</number>
              </property>
              <property name="text">
               <string>Throughout</string>
@@ -270,6 +339,12 @@
                <height>17</height>
               </rect>
              </property>
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Specific Frame Range&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The settings will affect the camera from the specified frame range below. Enter the start and end frames below. &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
+             <property name="toolTipDuration">
+              <number>10000</number>
+             </property>
              <property name="text">
               <string>Specific Frame Range</string>
              </property>
@@ -280,7 +355,7 @@
                <x>30</x>
                <y>60</y>
                <width>231</width>
-               <height>21</height>
+               <height>16</height>
               </rect>
              </property>
              <layout class="QHBoxLayout" name="frameRange_Layout">
@@ -291,6 +366,12 @@
                 </property>
                 <property name="contextMenuPolicy">
                  <enum>Qt::NoContextMenu</enum>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Start Frame&lt;/span&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;The starting frame from which the settings will affect the camera.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="toolTipDuration">
+                 <number>10000</number>
                 </property>
                </widget>
               </item>
@@ -305,6 +386,12 @@
                <widget class="QTextEdit" name="frameEnd_textEdit">
                 <property name="focusPolicy">
                  <enum>Qt::StrongFocus</enum>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;End Frame&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;The ending frame from which the settings will affect the camera.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="toolTipDuration">
+                 <number>10000</number>
                 </property>
                </widget>
               </item>
@@ -326,6 +413,12 @@
                  <layout class="QHBoxLayout" name="camoffsetStart_Layout" stretch="1,4">
                   <item>
                    <widget class="QCheckBox" name="camoffsetStart_checkbox">
+                    <property name="toolTip">
+                     <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Start Offset&lt;/span&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;Select this if you want the settings to start after &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt;&lt;span style=&quot; font-style:italic; vertical-align:super;&quot;&gt;th&lt;/span&gt; frame as specified in the &lt;span style=&quot; font-weight:600; font-style:italic;&quot;&gt;Start Offset Frames&lt;/span&gt; box.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                    </property>
+                    <property name="toolTipDuration">
+                     <number>10000</number>
+                    </property>
                     <property name="text">
                      <string>Start Offset</string>
                     </property>
@@ -336,19 +429,35 @@
                     <property name="focusPolicy">
                      <enum>Qt::WheelFocus</enum>
                     </property>
+                    <property name="toolTip">
+                     <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Start Offset Frames&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;The number of frames specified for the &lt;span style=&quot; font-weight:600; font-style:italic;&quot;&gt;Start Offset&lt;/span&gt; setting.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                    </property>
+                    <property name="toolTipDuration">
+                     <number>10000</number>
+                    </property>
                    </widget>
                   </item>
                  </layout>
                 </item>
                 <item>
                  <widget class="QCheckBox" name="camoffsetEnd_checkbox">
+                  <property name="toolTip">
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;End Offset (DOESN'T DO ANYTHING RIGHT NOW)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;DOESN'T DO ANYTHING RIGHT NOW AS I DON'T KNOW WHAT END OFFSET WOULD MEAN. THE BUTTONS ARE LEFT THERE FOR SYMMETRY SAKE.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                  </property>
+                  <property name="toolTipDuration">
+                   <number>10000</number>
+                  </property>
                   <property name="text">
                    <string>End Offset</string>
                   </property>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QDoubleSpinBox" name="camoffsetEnd_doubleSpinBox_"/>
+                 <widget class="QDoubleSpinBox" name="camoffsetEnd_doubleSpinBox_">
+                  <property name="toolTipDuration">
+                   <number>10000</number>
+                  </property>
+                 </widget>
                 </item>
                </layout>
               </item>
@@ -363,6 +472,12 @@
               <width>301</width>
               <height>91</height>
              </rect>
+            </property>
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;When does a joke become a dad joke?&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;When the punchline becomes &lt;span style=&quot; font-style:italic;&quot;&gt;apparent&lt;/span&gt;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="toolTipDuration">
+             <number>10000</number>
             </property>
             <property name="widgetResizable">
              <bool>true</bool>
@@ -390,6 +505,12 @@
             <layout class="QHBoxLayout" name="execute_Layout">
              <item>
               <widget class="QPushButton" name="do_button">
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Do It Button&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Execute every setting that was selected above!&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>10000</number>
+               </property>
                <property name="text">
                 <string>Do it</string>
                </property>
@@ -397,6 +518,12 @@
              </item>
              <item>
               <widget class="QPushButton" name="undo_button">
+               <property name="toolTip">
+                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Undo Button&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Undo every setting that was selected above!&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               </property>
+               <property name="toolTipDuration">
+                <number>10000</number>
+               </property>
                <property name="text">
                 <string>Undo</string>
                </property>
@@ -431,6 +558,12 @@
               <height>41</height>
              </rect>
             </property>
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Create Space Switching Locators&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Creates worlds space controllers to help clean up animation (cleaning arcs,chest clean ups, etc). Use the child locator to control rotation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="toolTipDuration">
+             <number>100000</number>
+            </property>
             <property name="text">
              <string>Create Locator</string>
             </property>
@@ -443,6 +576,12 @@
               <width>271</width>
               <height>31</height>
              </rect>
+            </property>
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Name of Locator&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Type what you want to name the newly created locators.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="toolTipDuration">
+             <number>1000000</number>
             </property>
             <property name="html">
              <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -461,6 +600,12 @@ p, li { white-space: pre-wrap; }
               <height>51</height>
              </rect>
             </property>
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600; text-decoration: underline;&quot;&gt;Bake Animation Button&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-family:'Verdana,Geneva,Arial,Helvetica,sans-serif'; color:#000000; background-color:#ffffff;&quot;&gt;Baking a simulation allows you to generate a single animation curve for an object whose actions are being provided by simulation rather than by keys and animation curves (keysets). Many types of animation in Maya are not represented by, and therefore not available for, keyset editing. Examples include objects animated with inverse kinematics, expressions, or along motion paths.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="toolTipDuration">
+             <number>100000</number>
+            </property>
             <property name="text">
              <string>Bake from Locator to Controller</string>
             </property>
@@ -469,9 +614,9 @@ p, li { white-space: pre-wrap; }
           <widget class="QGroupBox" name="groupBox_3">
            <property name="geometry">
             <rect>
-             <x>500</x>
+             <x>490</x>
              <y>40</y>
-             <width>481</width>
+             <width>421</width>
              <height>361</height>
             </rect>
            </property>
