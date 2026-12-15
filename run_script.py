@@ -318,8 +318,8 @@ class AnimToolKit():
             cmds.setKeyframe(constraint, time=int(end_frame)+1, attribute=f"{conAttr[0]}", value=0)
             print(f"Aim vector '{aim_vector}' aimed at subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
             if self.ui.camoffsetStart_checkbox.isChecked() == True:
-                cmds.setKeyframe(constraint, time=sf, attribute=f"{conAttr[0]}", value=0)
-                cmds.setKeyframe(constraint, time=start_offset_frame, attribute=f"{conAttr[0]}", value=1)
+                cmds.setKeyframe(constraint, time=sf, attribute=f"{conAttr[0]}", value=1)
+                cmds.setKeyframe(constraint, time=start_offset_frame, attribute=f"{conAttr[0]}", value=0)
                 print(f"Start offset is enabled, aim vector '{aim_vector}' will be aimed at subject locator '{subj_loc}' at frame {start_offset_frame}.")
             else:
                 cmds.setKeyframe(constraint, time=int(start_frame)-1, attribute=f"{conAttr[0]}", value=0)
@@ -365,12 +365,12 @@ class AnimToolKit():
             cmds.setKeyframe(aim_constraint, time=int(end_frame)+1, attribute=f"{aConstraint_attr[0]}", value=0)
             print(f"Camera '{cam_locator}' and aim vector '{aim_vector}' will be aimed at subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
             if self.ui.camoffsetStart_checkbox.isChecked() == True:
-                cmds.setKeyframe(cam_loc_constraint, time=sf, attribute=f"{clConstraint_attr[0]}", value=0)
-                cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute=f"{clConstraint_attr[0]}", value=1)
-                cmds.setKeyframe(cam_constraint, time=sf, attribute=f"{cConstraint_attr[0]}", value=0)
-                cmds.setKeyframe(cam_constraint, time=start_offset_frame, attribute=f"{cConstraint_attr[0]}", value=1)
-                cmds.setKeyframe(aim_constraint, time=sf, attribute=f"{aConstraint_attr[0]}", value=0)
-                cmds.setKeyframe(aim_constraint, time=start_offset_frame, attribute=f"{aConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_loc_constraint, time=sf, attribute=f"{clConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute=f"{clConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(cam_constraint, time=sf, attribute=f"{cConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_constraint, time=start_offset_frame, attribute=f"{cConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(aim_constraint, time=sf, attribute=f"{aConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(aim_constraint, time=start_offset_frame, attribute=f"{aConstraint_attr[0]}", value=0)
             else:
                 cmds.setKeyframe(cam_loc_constraint, time=int(start_frame)-1, attribute=f"{clConstraint_attr[0]}", value=0)
                 cmds.setKeyframe(cam_constraint, time=int(start_frame)-1, attribute=f"{cConstraint_attr[0]}", value=0)
@@ -383,7 +383,6 @@ class AnimToolKit():
         subj_loc = sub_locator
         cam_loc = cam_locator
         cam_loc_child = cam_locator_child
-        aim_vector = aim_loc
         if self.ui.camdThroughout_radiobutton.isChecked() == True:
             cam_loc_constraint = cmds.pointConstraint(subj_loc, cam_loc, maintainOffset=False)
             cam_constraint = cmds.pointConstraint(cam_loc_child, cam, maintainOffset=False)
@@ -409,10 +408,10 @@ class AnimToolKit():
             cmds.setKeyframe(cam_constraint, time=end_frame, attribute=f"{cConstraint_attr[ 0]}", value=1)
             cmds.setKeyframe(cam_constraint, time=int(end_frame)+1, attribute=f"{cConstraint_attr[0]}", value=0)
             if self.ui.camoffsetStart_checkbox.isChecked() == True:
-                cmds.setKeyframe(cam_loc_constraint, time=sf, attribute=f"{clConstraint_attr[0]}", value=0)
-                cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute=f"{clConstraint_attr[0]}", value=1)
-                cmds.setKeyframe(cam_constraint, time=sf, attribute=f"{cConstraint_attr[0]}", value=0)
-                cmds.setKeyframe(cam_constraint, time=start_offset_frame, attribute=f"{cConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_loc_constraint, time=sf, attribute=f"{clConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_loc_constraint, time=start_offset_frame, attribute=f"{clConstraint_attr[0]}", value=0)
+                cmds.setKeyframe(cam_constraint, time=sf, attribute=f"{cConstraint_attr[0]}", value=1)
+                cmds.setKeyframe(cam_constraint, time=start_offset_frame, attribute=f"{cConstraint_attr[0]}", value=0)
             print(f"Camera '{cam_locator}' will be aimed at subject locator '{subj_loc}' from frame {start_frame} to {end_frame}.")
 
     def cam_move_rotate_bttn(self):
@@ -424,13 +423,13 @@ class AnimToolKit():
     def cam_move_translate_bttn(self):
         self.create_subj_locator()
         self.create_cam_locator()
-        self.cam_aim_control()
         self.cam_follow_subj_translate()
 
     def cam_track_bttn(self):
         # run the functions in order to create the camera follow setup
         self.create_subj_locator()
         self.create_cam_locator()
+        self.cam_aim_control()
         self.cam_follow_subj_track()
 
     def cam_follow_offset(self):
@@ -442,10 +441,10 @@ class AnimToolKit():
                 # get the current frame range
                 frame_range = current_frame_range()
                 global sf
-                sf = frame_range[0]
+                sf = int(self.ui.frameStart_textEdit.toPlainText())
                 ef = frame_range[1]
                 global start_offset_frame
-                start_offset_frame = int(sf)+int(start_offset_value)
+                start_offset_frame = int(sf)-int(start_offset_value)
                 print(f"Start offset is {start_offset_frame} frames after the start frame of {sf}")
                 return start_offset_frame, sf
             elif start_offset_value == 0:

@@ -31,7 +31,8 @@ def get_scene_cam():
 
 def get_selected_cam():
     # selected cam
-    return cmds.ls(selection=True, type='camera', long=False, objectsOnly=True, shortNames=True)
+    selcam = cmds.ls(selection=True, long=False, objectsOnly=True, shortNames=True)
+    return selcam
 
 def get_scene_geo():
     # for choosing cubject
@@ -40,7 +41,7 @@ def get_scene_geo():
 
 def get_selected_geo():
     # for choosing selected subject
-    selgeo = cmds.ls(selection=True, long=False, geometry=True, objectsOnly=True, shortNames=True)
+    selgeo = cmds.ls(selection=True, long=False, objectsOnly=True, shortNames=True)
     return selgeo
 
 def get_memory():
